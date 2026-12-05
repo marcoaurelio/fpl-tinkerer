@@ -1,0 +1,242 @@
+<title>Tinkerer Index</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a mates' league table with a running joke
+   IDEA the tinkerer's ledger: every week's team is kept, frozen, and raced against what you actually did
+   PICTURE one line per frozen weekly team, drawn as points ahead/behind your real total
+   COLOUR white ground, near-black ink, a mint field for the headline; blue = tinkering paid, red = it cost; orange marks the team in focus
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: mint band with finding + figures, then scatter beside the table, then one manager's chart beside his bars; phone: all stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#efefef);--mute:light-dark(#5f5f5f,#a3a3a3);--rule:light-dark(#e6e6e6,#2c2c2c);--panel:light-dark(#f6f6f4,#1b1b1b);--mint:light-dark(#b8f5d0,#0f2a1b);--mintink:light-dark(#0c2a18,#b8f5d0);--pos:light-dark(#257de0,#338ced);--neg:light-dark(#ec4647,#eb6263);--focus:light-dark(#f47230,#e76624)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:18px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--mint);color:var(--mintink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hero .sub{font-size:17px;max-width:62ch;margin:12px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px 28px;margin-top:28px}
+.fig-n{font:700 clamp(28px,4vw,40px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.fig-l{font-size:14px;margin-top:6px}
+.lead{color:var(--mute);max-width:70ch;margin:8px 0 20px}
+.two{display:grid;gap:28px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two.wide{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.chart{position:relative;min-height:380px}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lbl{fill:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:600;text-align:right;color:var(--mute);padding:8px 6px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.on{background:var(--panel)}
+.tm{color:var(--mute);font-size:13px;display:block}
+.p{color:var(--pos);font-weight:600}.n{color:var(--neg);font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--ink);border-radius:4px;padding:0 5px;margin-left:4px;line-height:18px}
+.pickme{margin-top:28px}.pickme label{font-weight:600}
+.mstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px 24px;margin:8px 0 24px}
+.mstats .fig-n{font-size:clamp(22px,3vw,30px)}.mstats .fig-l{color:var(--mute)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 8px}
+select{font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{font:500 14px Inter,sans-serif;border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;align-items:center;gap:8px;font-size:14px;cursor:pointer;border-radius:4px;padding:2px 4px}
+.bar:hover,.bar.on{background:var(--panel)}
+.bar.on .bl{font-weight:700;color:var(--focus)}
+.track{position:relative;height:18px}
+.track .z{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mute)}
+.track .f{position:absolute;top:2px;bottom:2px;border-radius:4px}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.squad{background:var(--panel);border-radius:8px;padding:14px 16px;margin-top:16px;font-size:14px}
+.squad ol{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:2px 12px}
+.squad li.b{color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;z-index:2;transform:translate(-50%,-115%)}
+.notes{font-size:14px;color:var(--mute);border-top:1px solid var(--rule)}
+.notes p{max-width:80ch;margin:0 0 8px}
+</style>
+
+<section class="band hero"><div class="wrap">
+  <h1 id="headline">Did the tinkering pay?</h1>
+  <p class="sub" id="sub"></p>
+  <div class="figs" id="figs"></div>
+  <div class="controls pickme"><label for="who0">See any manager's tinkering</label><select id="who0"></select></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The league's tinkerers</h2>
+  <p class="lead">Each manager's real total against every team they've had this season, each one frozen with no more transfers or chips. Up means tinkering beat their old teams on average. Tap a name to open their chart.</p>
+  <div class="controls"><div class="seg" role="group" aria-label="Substitutions">
+    <button id="m-auto" aria-pressed="true">FPL auto-subs</button><button id="m-best" aria-pressed="false">Perfect bench</button>
+  </div></div>
+  <div class="two">
+    <div class="chart" id="scatter" style="min-height:420px"></div>
+    <div class="scroll"><table id="tbl"><thead><tr><th>#</th><th>Manager</th><th>Total</th><th>Transfers</th><th>Hits</th><th>vs GW1 team</th><th>Avg vs old teams</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2 id="mh">One manager, every frozen team</h2>
+  <div class="controls"><label for="who" class="tm" style="display:inline">Manager</label><select id="who"></select></div>
+  <div class="mstats" id="mstats"></div>
+  <div class="two wide">
+    <div>
+      <h3 id="ct"></h3>
+      <div class="chart" id="lines"></div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Your real total (zero line)</span><span><i style="background:#84b9f3"></i>Early teams</span><span><i style="background:#0e3d7e"></i>Recent teams</span><span><i style="background:var(--focus)"></i>Team in focus</span></div>
+    </div>
+    <div>
+      <h3>If they'd stopped after…</h3>
+      <p class="tm" style="margin:4px 0 10px">Blue: tinkering since then has gained points. Red: that week's team, left alone, would be ahead.</p>
+      <div class="bars" id="bars"></div>
+      <div class="squad" id="squad"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band notes"><div class="wrap" id="notes">
+  <p><b>How it's worked out.</b> For every gameweek N, the manager's 15-man squad, starting XI, bench order and captain from that week are frozen. For every later week that team scores with no transfers, no hits and no chips. Its line starts from the manager's real total after GW N, so lines only differ by what happened afterwards.</p>
+  <p><b>FPL auto-subs</b> uses the game's own rules: a starter with no minutes is replaced by the first bench player who played, keeping a legal formation, and the vice-captain steps in if the captain doesn't play. <b>Perfect bench</b> picks the best legal XI from the frozen 15 each week with hindsight, captain unchanged, so it's the most generous view of standing still.</p>
+  <p><b>Transfers</b> counts every player swapped in, wildcard weeks included, but not free hit weeks, since that team reverts; <b>Hits</b> are points paid for extra transfers, already taken off real totals. Chips are tagged on each chart: WC wildcard, FH free hit, BB bench boost, TC triple captain. A free hit team couldn't really be kept, so its frozen line is tagged too.</p>
+  <p id="src"></p>
+</div></section>
+
+<script>
+{
+const D=__DATA__;
+const CUR=D.current, M=D.managers;
+const SHORT={'Wildcard':'WC','Free Hit':'FH','Bench Boost':'BB','Triple Captain':'TC','Assistant Manager':'AM'};
+const RAMP=['#84b9f3','#6aabf1','#519ced','#338ced','#257de0','#2370cd','#1b64be','#1757ac','#0f4a96','#0e3d7e'];
+const fromHash=()=>{const h=+(location.hash.match(/\d+/)||[])[0];return M.find(m=>m.id===h)?.id;};
+let mode='auto', who=fromHash() ?? M.find(m=>m.id===139292)?.id ?? M[0].id, focusN=1;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const first=n=>n.split(' ')[0];
+const sg=v=>{if(v==null)return '–';v=Math.round(v);return (v>0?'+':v<0?'−':'')+Math.abs(v);};
+const cls=v=>v>0?'p':v<0?'n':'';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tot=m=>m.actual[m.actual.length-1];
+const ramp=(n)=>RAMP[Math.round((n-1)/Math.max(1,CUR-2)*(RAMP.length-1))]||RAMP[RAMP.length-1];
+function gains(m,l){return l[mode].map((v,i)=>m.actual[l.gw-1+i]-v);}
+function chipAt(m,g){const w=m.weekly.find(x=>x.gw===g);return w&&w.chip?SHORT[w.chip]||w.chip:null;}
+
+function hero(){
+  const r=[...M].sort((a,b)=>b[mode].avg_edge-a[mode].avg_edge), best=r[0], worst=r[r.length-1];
+  const hi=Math.max(...M.map(m=>m.transfers)), lo=Math.min(...M.map(m=>m.transfers));
+  const names=v=>{const n=M.filter(m=>m.transfers===v).map(m=>first(m.name));return n.length>2?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n.join(' and ');};
+  const paid=M.filter(m=>m[mode].avg_edge>0).length;
+  document.getElementById('headline').textContent=`${first(best.name)}'s tinkering paid most; ${first(worst.name)}'s old teams would be ahead`;
+  document.getElementById('sub').textContent=`${D.league}, scored through GW${CUR}. ${paid} of ${M.length} managers beat their own frozen teams on average. Busiest: ${names(hi)} with ${hi} transfers${M.filter(m=>m.transfers===hi).length>1?" each":""}. Quietest: ${names(lo)} with ${lo}.`;
+  const f=[[sg(best[mode].avg_edge),`${first(best.name)}: average edge over old teams`],[sg(worst[mode].avg_edge),`${first(worst.name)}: average edge over old teams`],[`${paid}/${M.length}`,'managers whose tinkering paid on average'],[String(M.reduce((s,m)=>s+m.hits,0)),'points the league has paid in hits']];
+  document.getElementById('figs').innerHTML=f.map(([n,l])=>`<div><div class="fig-n">${esc(n)}</div><div class="fig-l">${esc(l)}</div></div>`).join('');
+}
+
+function table(){
+  const r=[...M].sort((a,b)=>b[mode].avg_edge-a[mode].avg_edge);
+  document.querySelector('#tbl tbody').innerHTML=r.map((m,i)=>`<tr data-id="${m.id}" class="${m.id===who?'on':''}"><td>${i+1}</td><td>${esc(m.name)}<span class="tm">${esc(m.team)}${m.chips.map(c=>`<span class="chip" title="${esc(c[0])} GW${c[1]}">${esc(SHORT[c[0]]||c[0])}${c[1]}</span>`).join('')}</span></td><td>${tot(m)}</td><td>${m.transfers}</td><td>${m.hits?'−'+m.hits:'0'}</td><td class="${cls(m[mode].vs_gw1)}">${sg(m[mode].vs_gw1)}</td><td class="${cls(m[mode].avg_edge)}">${sg(m[mode].avg_edge)}</td></tr>`).join('');
+  document.querySelectorAll('#tbl tbody tr').forEach(tr=>tr.onclick=()=>pick(+tr.dataset.id,true));
+}
+
+function tipper(box){let t=box.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';t.hidden=true;box.appendChild(t);}return t;}
+
+const sc=document.getElementById('scatter');
+function scatter(){
+  const W=sc.clientWidth,H=sc.clientHeight,L=44,R=16,T=16,B=44;
+  const xs=M.map(m=>m.transfers), ys=M.map(m=>m[mode].avg_edge);
+  const x0=0,x1=Math.max(...xs)+2, ya=Math.max(10,...ys.map(Math.abs))*1.15;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R), Y=v=>T+(ya-v)/(2*ya)*(H-T-B);
+  const step=ya>60?20:ya>30?10:5; let g='';
+  for(let v=-Math.floor(ya/step)*step;v<=ya;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?css('--ink'):css('--rule')}" stroke-width="1"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${sg(v)}</text>`;
+  const xstep=x1>40?10:5;
+  for(let v=0;v<=x1;v+=xstep)g+=`<text x="${X(v)}" y="${H-B+20}" text-anchor="middle">${v}</text>`;
+  g+=`<text x="${W-R}" y="${H-6}" text-anchor="end">transfers made →</text><text x="${L+4}" y="${T+12}">tinkering paid ↑</text><text x="${L+4}" y="${H-B-8}">old teams were better ↓</text>`;
+  const placed=[];
+  M.forEach(m=>{const cx=X(m.transfers),cy=Y(m[mode].avg_edge),on=m.id===who;
+    g+=`<circle cx="${cx}" cy="${cy}" r="${on?8:6}" fill="${on?css('--focus'):(m[mode].avg_edge>=0?css('--pos'):css('--neg'))}" stroke="${css('--bg')}" stroke-width="2" data-id="${m.id}" style="cursor:pointer"/>`;
+    let ly=cy+4, lx=cx+10, anchor='start'; if(cx>W-90){lx=cx-10;anchor='end';}
+    while(placed.some(p=>Math.abs(p[0]-lx)<70&&Math.abs(p[1]-ly)<14))ly+=14; placed.push([lx,ly]);
+    g+=`<text x="${lx}" y="${ly}" text-anchor="${anchor}" class="${on?'lbl':''}">${esc(first(m.name))}</text>`;});
+  sc.innerHTML=`<svg>${g}</svg>`; const t=tipper(sc);
+  sc.querySelectorAll('circle').forEach(c=>{const m=M.find(x=>x.id===+c.dataset.id);
+    c.onmouseenter=()=>{t.hidden=false;t.style.left=c.getAttribute('cx')+'px';t.style.top=c.getAttribute('cy')+'px';t.textContent=`${m.name}: ${m.transfers} transfers, ${sg(m[mode].avg_edge)} avg`;};
+    c.onmouseleave=()=>t.hidden=true; c.onclick=()=>pick(m.id,true);});
+}
+
+const lc=document.getElementById('lines');
+function lines(){
+  const m=M.find(x=>x.id===who), W=lc.clientWidth,H=lc.clientHeight,L=44,R=24,T=16,B=48;
+  const ls=m.lines.filter(l=>l.gw<CUR).map(l=>({l,g:gains(m,l)}));
+  const all=ls.flatMap(o=>o.g); const ya=Math.max(10,...all.map(Math.abs))*1.1;
+  const X=g=>L+(g-1)/(CUR-1)*(W-L-R), Y=v=>T+(ya-v)/(2*ya)*(H-T-B);
+  const step=ya>80?20:ya>40?10:5; let g='';
+  for(let v=-Math.floor(ya/step)*step;v<=ya;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?css('--ink'):css('--rule')}" stroke-width="${v===0?2:1}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${sg(v)}</text>`;
+  for(let k=1;k<=CUR;k++){if(W<520&&k%2&&k!==CUR)continue;g+=`<text x="${X(k)}" y="${H-B+20}" text-anchor="middle">${k}</text>`;}
+  g+=`<text x="${W-R}" y="${H-4}" text-anchor="end">gameweek</text>`;
+  m.weekly.forEach(w=>{const c=chipAt(m,w.gw),hit=w.hit;if(c||hit){const x=X(w.gw);g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="${css('--rule')}" stroke-dasharray="3 3"/><text x="${x}" y="${H-B+36}" text-anchor="middle" class="lbl">${esc([c,hit?'−'+hit:null].filter(Boolean).join(' '))}</text>`;}});
+  const path=o=>o.g.map((v,i)=>`${i?'L':'M'}${X(o.l.gw+i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  ls.forEach(o=>{if(o.l.gw!==focusN)g+=`<path d="${path(o)}" fill="none" stroke="${ramp(o.l.gw)}" stroke-width="2" stroke-linejoin="round" data-n="${o.l.gw}"/>`;});
+  const f=ls.find(o=>o.l.gw===focusN);
+  if(f){g+=`<path d="${path(f)}" fill="none" stroke="${css('--focus')}" stroke-width="3.5" stroke-linejoin="round"/>`;const v=f.g[f.g.length-1];g+=`<circle cx="${X(CUR)}" cy="${Y(v)}" r="5" fill="${css('--focus')}" stroke="${css('--bg')}" stroke-width="2"/><text x="${X(CUR)-8}" y="${Y(v)+(v>=0?-10:18)}" text-anchor="end" class="lbl">GW${focusN} team ${sg(v)}</text>`;}
+  g+=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="hit"/>`;
+  lc.innerHTML=`<svg>${g}</svg>`; const t=tipper(lc);
+  document.getElementById('ct').textContent=`${first(m.name)}'s real total minus each frozen team`;
+  const hit=lc.querySelector('#hit');
+  hit.onmousemove=e=>{const r=lc.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+    const k=Math.max(1,Math.min(CUR,Math.round((px-L)/(W-L-R)*(CUR-1)+1)));
+    let bestO=null,bd=1e9;ls.forEach(o=>{const i=k-o.l.gw;if(i<0)return;const d=Math.abs(Y(o.g[i])-py);if(d<bd){bd=d;bestO=o;}});
+    if(!bestO){t.hidden=true;return;}const v=bestO.g[k-bestO.l.gw];
+    t.hidden=false;t.style.left=X(k)+'px';t.style.top=Y(v)+'px';t.textContent=`GW${bestO.l.gw} team, after GW${k}: tinkering ${sg(v)}`;};
+  hit.onmouseleave=()=>t.hidden=true;
+  hit.onclick=e=>{const r=lc.getBoundingClientRect(),py=e.clientY-r.top;let bn=focusN,bd=1e9;ls.forEach(o=>{const d=Math.abs(Y(o.g[o.g.length-1])-py);if(d<bd){bd=d;bn=o.l.gw;}});focusN=bn;drawMgr();};
+}
+
+function bars(){
+  const m=M.find(x=>x.id===who), ls=m.lines.filter(l=>l.gw<CUR).map(l=>({n:l.gw,v:gains(m,l).pop(),chip:l.chip}));
+  const mx=Math.max(5,...ls.map(o=>Math.abs(o.v)));
+  document.getElementById('bars').innerHTML=ls.map(o=>{const w=Math.abs(o.v)/mx*50;const c=chipAt(m,o.n);
+    return `<div class="bar ${o.n===focusN?'on':''}" data-n="${o.n}"><span class="bl">After GW${o.n}${c?`<span class="chip">${esc(c)}</span>`:''}</span><span class="track"><span class="z"></span><span class="f" style="${o.v>=0?`left:50%;width:${w}%;background:var(--pos)`:`right:50%;width:${w}%;background:var(--neg)`}"></span></span><span class="bv ${cls(o.v)}">${sg(o.v)}</span></div>`;}).join('');
+  document.querySelectorAll('.bar').forEach(b=>b.onclick=()=>{focusN=+b.dataset.n;drawMgr();});
+  const l=m.lines.find(x=>x.gw===focusN), v=ls.find(o=>o.n===focusN);
+  document.getElementById('squad').innerHTML=l?`<b>GW${focusN} team, frozen</b>${l.chip?` <span class="chip">${esc(SHORT[l.chip]||l.chip)}</span>`:''}<div class="tm">Would have ${tot(m)-v.v} pts now vs ${tot(m)} real. Bench in grey.</div><ol>${l.squad.map((p,i)=>`<li class="${i>10?'b':''}">${esc(p)}</li>`).join('')}</ol>`:'';
+}
+
+function mstats(){
+  const m=M.find(x=>x.id===who), a=m[mode];
+  const rk=(arr,f)=>arr.filter(x=>f(x)>f(m)).length+1;
+  const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+  document.getElementById('mh').textContent=`${m.name}'s tinkering`;
+  const f=[[String(tot(m)),`real total, ${ord(rk(M,tot))} of ${M.length}`],
+    [sg(a.vs_gw1),'vs their frozen GW1 team'],
+    [sg(a.avg_edge),`avg vs old teams, ${ord(rk(M,x=>x[mode].avg_edge))} of ${M.length}`],
+    [a.best_freeze?`GW${a.best_freeze}`:'–',a.best_freeze?`best team to freeze: ${a.best_freeze_total} pts`:'best team to freeze'],
+    [String(m.transfers),`transfers${m.hits?`, −${m.hits} in hits`:', no hits'}`],
+    [m.chips.length?m.chips.map(c=>`${SHORT[c[0]]||c[0]}${c[1]}`).join(' '):'none','chips used (GW)']];
+  document.getElementById('mstats').innerHTML=f.map(([n,l])=>`<div><div class="fig-n">${esc(n)}</div><div class="fig-l">${esc(l)}</div></div>`).join('');
+}
+function drawMgr(){mstats();lines();bars();table();scatter();}
+function pick(id,go){who=id;focusN=1;['who','who0'].forEach(k=>document.getElementById(k).value=id);
+  try{history.replaceState(null,'','#'+id);}catch(e){}
+  drawMgr(); if(go)document.getElementById('mh').scrollIntoView({behavior:'smooth'});}
+function all(){hero();mstats();table();scatter();lines();bars();}
+
+const opts=[...M].sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${m.id}">${esc(m.name)} · ${esc(m.team)}</option>`).join('');
+['who','who0'].forEach(k=>{const el=document.getElementById(k);el.innerHTML=opts;el.value=who;el.onchange=e=>pick(+e.target.value,k==='who0');});
+addEventListener('hashchange',()=>{const h=fromHash();if(h&&h!==who)pick(h);});
+['auto','best'].forEach(k=>document.getElementById('m-'+k).onclick=()=>{mode=k;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.id==='m-'+k));all();});
+document.getElementById('src').textContent=`Data: the public Fantasy Premier League API for squads, chips and totals, and per-gameweek player points; every manager's real weekly score was rebuilt from these to check them. Updated ${D.updated}.`;
+const ro=new ResizeObserver(()=>{scatter();lines();});ro.observe(sc);ro.observe(lc);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',all);
+new MutationObserver(all).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+all();
+}
+</script>

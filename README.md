@@ -4,4 +4,4 @@ Did all the transfers pay off? For every manager in the Club Soccer Confidential
 
 Live page: https://marcoaurelio.github.io/fpl-tinkerer/
 
-Pick any manager from the menu, or link straight to one with `#<FPL entry id>` at the end of the address. Data comes from the public Fantasy Premier League API and is refreshed after each gameweek.
+Pick any manager from the menu, or link straight to one with `#<FPL entry id>` at the end of the address. Data comes from the public Fantasy Premier League API and is refreshed after each gameweek; [REFRESH.md](REFRESH.md) has the steps and the code is in `tool/`.
