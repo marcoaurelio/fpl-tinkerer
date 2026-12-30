@@ -12,7 +12,7 @@ Squads come from the FPL API in a browser. Shell requests to fantasy.premierleag
    - `BAD ...` lines: a file is the wrong manager's page or damaged. Open that manager's picks page again, save it, rerun.
    - `STOP player points ... not published yet` or `STOP scores don't match FPL yet`: the player-points data lags FPL by up to a day. Push nothing; try again tomorrow.
    - For a second ready gameweek, repeat steps 2 and 3 with the next G.
-4. **Publish.** `git add -A && git commit -m "Tinkerer Index through GWG" && git push origin main` (`incoming/` is ignored). GitHub Pages rebuilds in a minute or two.
+4. **Publish.** Set the name and email from [AGENTS.md](AGENTS.md) first. Then `git add -A && git commit -m "Tinkerer Index through GWG" && git push origin main` (`incoming/` is ignored). The message is that one line, with no credit lines. GitHub Pages rebuilds in a minute or two.
 5. **Check.** Open https://marcoaurelio.github.io/fpl-tinkerer/ in the browser (add `?v=G` to skip the cache). The top line must say "scored through GWG".
 
 Nothing is pushed unless every check passes, and each run starts from a fresh clone, so a stopped run leaves the live page as it was.
